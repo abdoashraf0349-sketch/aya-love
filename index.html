@@ -2,7 +2,9 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1d0509" />
+  <meta name="description" content="HeartLink — هدية وذكريات خاصة." />
   <title>HeartLink — بحبك يا فراشتي ❤️</title>
   <!-- خطوط عربية عصرية واضحة للموبايل -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -647,6 +649,24 @@
       font-size: 32px;
     }
 
+    button:focus-visible,
+    input:focus-visible,
+    label:focus-within {
+      outline: 2px solid #ff9eb0;
+      outline-offset: 3px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
     .ghost-outline-btn {
       width: 100%;
       margin-top: 16px;
@@ -699,8 +719,11 @@
             type="password"
             inputmode="numeric"
             autocomplete="off"
+            maxlength="32"
+            aria-label="كلمة المرور"
             placeholder="اكتبي الباسورد يـ ❤️"
             class="password-input"
+            required
           />
           <button
             type="button"
@@ -795,7 +818,7 @@
           <span id="audio-source-label">قائمة أغاني آية تشتغل ورا بعض 🎶</span>
           <label class="cursor-pointer" style="color:#ff8fa3;font-weight:800;text-decoration:underline;">
             + إضافة أغاني
-            <input id="custom-audio-input" type="file" accept="audio/*,video/*" multiple class="hidden" />
+            <input id="custom-audio-input" type="file" accept="audio/*" multiple class="hidden" />
           </label>
         </div>
 
@@ -836,29 +859,39 @@
   </main>
 
   <script>
+    // تنبيه: كلمة المرور هنا لفتح واجهة الموقع فقط وليست حماية أمنية؛ يمكن رؤية قيمتها من مصدر الصفحة.
     // إعدادات كلمة المرور وتاريخ بداية العلاقة
     const CORRECT_PASSWORD = '29102025';
     const START_DATE = new Date(2025, 9, 29, 0, 0, 0);
 
-    // قائمة الأغاني الافتراضية بجانب index.html
+      // قائمة الـ 11 أغنية الافتراضية بجانب index.html
     const DEFAULT_SONGS = [
-      { name: 'آية — 1', url: 'aya-1.mp3' },
-      { name: 'آية — 2', url: 'aya-2.mp3' },
-      { name: 'آية — 3', url: 'aya-3.mp3' }
+      { name: 'آية — 1', url: 's1.mp3' },
+      { name: 'آية — 2', url: 's2.mp3' },
+      { name: 'آية — 3', url: 's3.mp3' },
+      { name: 'آية — 4', url: 's4.mp3' },
+      { name: 'آية — 5', url: 's5.mp3' },
+      { name: 'آية — 6', url: 's6.mp3' },
+      { name: 'آية — 7', url: 's7.mp3' },
+      { name: 'آية — 8', url: 's8.mp3' },
+      { name: 'آية — 9', url: 's9.mp3' },
+      { name: 'آية — 10', url: 's10.mp3' },
+      { name: 'آية — 11', url: 's11.mp3' }
     ];
+
 
     // صور الكروت العشرة بجانب index.html
     const DEFAULT_CARD_PHOTOS = {
-      1: 'aya-1.jpg',
-      2: 'aya-2.jpg',
-      3: 'aya-3.jpg',
-      4: 'aya-4.jpg',
-      5: 'aya-5.jpg',
-      6: 'aya-6.jpg',
-      7: 'aya-7.jpg',
-      8: 'aya-8.jpg',
-      9: 'aya-9.jpg',
-      10: 'aya-10.jpg'
+      1: '1.jpg',
+      2: '2.jpg',
+      3: '3.jpg',
+      4: '4.jpg',
+      5: '5.jpg',
+      6: '6.jpg',
+      7: '7.jpg',
+      8: '8.jpg',
+      9: '9.jpg',
+      10: '10.jpg'
     };
 
     // بيانات الكروت الـ 10
@@ -917,6 +950,7 @@
 انتي وجودك مهم اووي في حياتي ي فراشتي 🦋 ❣️ ربنا يخليكي ليا يااااارب❣️يارب اكون قدرت افرحك ي حبيبي 🎀♥️♥️♥️`;
 
     const cardPhotoUrls = {};
+    const cardObjectUrls = {};
 
     // إنشاء القلوب والفراشات المتحركة في الخلفية
     (function createFloatingHearts() {
@@ -941,7 +975,16 @@
 
     // عرض الصورة كاملة داخل الكارت دون أي قص
     function applyPhotoToCard(cardId, url) {
+      if (cardObjectUrls[cardId] && cardObjectUrls[cardId] !== url) {
+        URL.revokeObjectURL(cardObjectUrls[cardId]);
+        delete cardObjectUrls[cardId];
+      }
       cardPhotoUrls[cardId] = url;
+      if (url.startsWith('blob:')) {
+        cardObjectUrls[cardId] = url;
+      } else {
+        delete cardObjectUrls[cardId];
+      }
       const img = document.getElementById(`img-card-${cardId}`);
       const art = document.getElementById(`art-card-${cardId}`);
       const box = document.getElementById(`media-box-${cardId}`);
@@ -1054,6 +1097,7 @@
       try {
         const file = event.target.files && event.target.files[0];
         if (!file) return;
+        if (!file.type.startsWith('image/')) return;
         const url = URL.createObjectURL(file);
         applyPhotoToCard(cardId, url);
       } catch (err) {
@@ -1063,6 +1107,10 @@
 
     window.removeCardPhoto = function (cardId) {
       delete cardPhotoUrls[cardId];
+      if (cardObjectUrls[cardId]) {
+        URL.revokeObjectURL(cardObjectUrls[cardId]);
+        delete cardObjectUrls[cardId];
+      }
       const img = document.getElementById(`img-card-${cardId}`);
       const art = document.getElementById(`art-card-${cardId}`);
       const box = document.getElementById(`media-box-${cardId}`);
@@ -1391,7 +1439,14 @@
         btn.type = 'button';
         const isActive = idx === currentTrackIndex;
         btn.className = `playlist-item cursor-pointer ${isActive ? 'active' : ''}`;
-        btn.innerHTML = `<span class="truncate">${idx + 1}. ${track.name}</span><span>${isActive ? '🎶' : '▶️'}</span>`;
+        const title = document.createElement('span');
+        title.className = 'truncate';
+        title.textContent = `${idx + 1}. ${track.name}`;
+
+        const state = document.createElement('span');
+        state.textContent = isActive ? '🎶' : '▶️';
+
+        btn.append(title, state);
         btn.addEventListener('click', () => loadTrack(idx, true));
         playlistContainer.appendChild(btn);
       });
@@ -1414,6 +1469,14 @@
 
     audioPlayer.addEventListener('loadedmetadata', () => {
       durationEl.textContent = formatTime(audioPlayer.duration);
+      document.getElementById('audio-source-label').textContent =
+        'قائمة الأغاني جاهزة للتشغيل 🎶';
+    });
+
+    audioPlayer.addEventListener('error', () => {
+      document.getElementById('audio-source-label').textContent =
+        'تعذر تحميل الأغنية — تأكدي من وجود الملف واسمه الصحيح.';
+      playStateIcon.textContent = '▶️';
     });
 
     audioPlayer.addEventListener('timeupdate', () => {
